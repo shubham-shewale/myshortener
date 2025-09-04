@@ -1,0 +1,14 @@
+asgiref==3.9.1
+Django==4.2
+sqlparse==0.5.3
+tzdata==2025.2
+requests==2.32.3
+django-crispy-forms==2.3
+crispy-bootstrap5==2024.10
+django-compressor==4.5.1
+django-waffle==4.1.0
+responses==0.25.0
+pytest==8.3.2
+pytest-django==4.8.0
+pytest-cov==5.0.0
+selenium==4.21.0

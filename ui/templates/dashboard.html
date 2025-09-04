@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Your Links</h1>
+            <a href="{% url 'create_link' %}" class="btn btn-primary">Create New Link</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Short URL</th>
+                        <th>Long URL</th>
+                        <th>Clicks</th>
+                        <th>Expires</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for link in links %}
+                    <tr>
+                        <td>
+                            <a href="{{ link.short_url }}" target="_blank">{{ link.short_url }}</a>
+                            <button class="btn btn-sm btn-outline-secondary ms-2 copy-btn" data-url="{{ link.short_url }}">Copy</button>
+                        </td>
+                        <td>{{ link.long_url }}</td>
+                        <td>{{ link.clicks }}</td>
+                        <td>{{ link.expires_at|default:"Never" }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-info" onclick="showStats('{{ link.code }}')">Stats</button>
+                            <a href="{% url 'edit_link' link.code %}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{% url 'delete_link' link.code %}" class="btn btn-sm btn-danger">Delete</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">No links found. <a href="{% url 'create_link' %}">Create your first link</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Modal -->
+<div class="modal fade" id="statsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Link Statistics</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <canvas id="statsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+function showStats(code) {
+    fetch(`/stats/${code}/`)
+        .then(response => response.json())
+        .then(data => {
+            const ctx = document.getElementById('statsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Clicks',
+                        data: data.clicks,
+                        borderColor: 'rgb(75, 192, 192)',
+                        tension: 0.1
+                    }]
+                }
+            });
+            new bootstrap.Modal(document.getElementById('statsModal')).show();
+        });
+}
+
+document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        navigator.clipboard.writeText(this.dataset.url);
+        this.textContent = 'Copied!';
+        setTimeout(() => this.textContent = 'Copy', 2000);
+    });
+});
+</script>
+{% endblock %}

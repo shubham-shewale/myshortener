@@ -1,0 +1,22 @@
+/* Custom styles for URL Shortener */
+
+body {
+    background-color: #f8f9fa;
+}
+
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+
+.copy-btn {
+    font-size: 0.75rem;
+}
+
+#statsChart {
+    max-height: 400px;
+}

@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  django:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=True
+      - API_BASE_URL=http://api:8080/v1
+      - CLIENT_ID=${CLIENT_ID}
+      - CLIENT_SECRET=${CLIENT_SECRET}
+      - AUTHORIZATION_URL=${AUTHORIZATION_URL}
+      - TOKEN_URL=${TOKEN_URL}
+      - REDIRECT_URI=http://localhost:8000/oauth/callback
+      - ALLOWED_HOSTS=localhost,127.0.0.1
+      - SECRET_KEY=${SECRET_KEY}
+    depends_on:
+      - api
+    volumes:
+      - .:/app
+      - /app/staticfiles
+
+  api:
+    image: url-shortener-api:latest  # Replace with actual Go API image
+    ports:
+      - "8080:8080"
+    environment:
+      - DATABASE_URL=postgres://user:password@db:5432/urlshortener
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=urlshortener
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:
